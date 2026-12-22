@@ -157,5 +157,18 @@ const GL=[
 [13, 36, "hot site", "горячая резервная площадка", "A ready copy of the office and systems.", "A hot site starts working at once."],
 [13, 23, "data at rest", "данные на хранении", "Data saved on a disk.", "Encrypt data at rest."],
 [13, 23, "data in transit", "данные в пути", "Data moving through a network.", "TLS protects data in transit."],
-[13, 23, "data in use", "данные в работе", "Data being processed in memory.", "Data in use is the hardest to protect."]
+[13, 23, "data in use", "данные в работе", "Data being processed in memory.", "Data in use is the hardest to protect."],
+[11, 17, "privilege creep", "накопление прав", "Old access rights stay when a person changes jobs.", "Regular access reviews stop privilege creep."],
+[11, 0, "privilege escalation", "повышение привилегий", "An attacker gets more rights than allowed.", "A student account becomes an admin account."],
+[11, 0, "mandatory access control (MAC)", "мандатный доступ", "The system decides by labels and clearance.", "Secret files open only to people with clearance."],
+[11, 0, "discretionary access control (DAC)", "избирательный доступ", "The owner of a file decides who can open it.", "You share a document with a friend."],
+[11, 0, "role-based access control (RBAC)", "доступ по ролям", "Rights depend on the job.", "All accountants have the same rights."],
+[11, 0, "attribute-based access control (ABAC)", "доступ по атрибутам", "Rights depend on time, place, device and other facts.", "Access works only in office hours."],
+[11, 0, "Zero Trust", "нулевое доверие", "Trust nobody by default and check every request.", "Even a computer in the office is checked."],
+[13, 24, "separation of duties", "разделение обязанностей", "One important task is split between two people.", "One person pays, another person approves."],
+[12, 0, "preventive control", "предупреждающая мера", "It stops a problem before it happens.", "A firewall is a preventive control."],
+[12, 0, "detective control", "обнаруживающая мера", "It notices a problem.", "Log analysis is a detective control."],
+[12, 0, "corrective control", "исправляющая мера", "It repairs the damage.", "Restoring a backup is a corrective control."],
+[12, 0, "cost-benefit analysis", "анализ затрат и выгод", "Compare the price of a measure with the losses it prevents.", "A lock should not cost more than the bike."],
+[13, 35, "business impact analysis (BIA)", "анализ влияния на бизнес", "It shows which processes must be restored first.", "BIA sets MTD, RTO and RPO."]
 ];

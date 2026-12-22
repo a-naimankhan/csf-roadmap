@@ -1,5 +1,6 @@
 // Раздел «Глоссарий»: список, карточки, «угадай термин», фразы из вопросов
 // Фразы: [английский, перевод, на что смотреть в вопросе]
+const glRef=x=>x[1]?`Лекция ${x[0]}, слайд ${x[1]}`:`К теме лекции ${x[0]}, нет на слайдах`;
 const PH=[
 ['most likely','скорее всего','Подходить могут несколько ответов. Бери самый вероятный.'],
 ['primarily','в первую очередь','Ищи главную цель, а не побочную пользу.'],
@@ -46,7 +47,7 @@ const gTabs=cur=>$('div',{class:'row'},[['gloss','Термины'],['gloss/phras
 function glossHome(){const g=GT(),kn=GL.filter(x=>g.known[x[2]]).length,hd=GL.filter(x=>g.hard[x[2]]).length;let lec=0;
 const inp=$('input',{type:'search',class:'find',placeholder:'Найти термин или перевод','aria-label':'Найти термин или перевод'}),list=$('div'),
 sel=$('select',{class:'find','aria-label':'Лекция'},$('option',{value:0},'Все лекции'),Object.entries(LECT).map(([l,n])=>$('option',{value:l},`${l}. ${n}`)));
-const row=x=>$('div',{class:'term'},$('div',{class:'termh'},$('b',{},x[2]),$('span',{},x[3]),spk(x[2])),$('p',{},x[4]),$('p',{class:'mut'},x[5]),$('p',{class:'mut small'},`Лекция ${x[0]}, слайд ${x[1]}`+(g.known[x[2]]?' · знаю':g.hard[x[2]]?' · повторить':'')));
+const row=x=>$('div',{class:'term'},$('div',{class:'termh'},$('b',{},x[2]),$('span',{},x[3]),spk(x[2])),$('p',{},x[4]),$('p',{class:'mut'},x[5]),$('p',{class:'mut small'},glRef(x)+(g.known[x[2]]?' · знаю':g.hard[x[2]]?' · повторить':'')));
 const draw=()=>{const q=inp.value.trim().toLowerCase(),f=GL.filter(x=>(!lec||x[0]===lec)&&(!q||(x[2]+' '+x[3]).toLowerCase().includes(q)));
 if(q||lec)list.replaceChildren(...(f.length?f.map(row):[msg('Ничего не нашлось.')]));
 else list.replaceChildren(...Object.entries(LECT).map(([l,n])=>{const z=f.filter(x=>x[0]==l),d=$('details',{},$('summary',{},`${l}. ${n}`,$('span',{class:'mut small'},` ${z.length}`)));d.addEventListener('toggle',()=>{if(d.open&&d.children.length===1)d.append(...z.map(row))});return d}))};
@@ -62,7 +63,7 @@ function glossCards(deck){const all=deck.length,first={};let q=deck.slice(),open
 const draw=()=>{if(!q.length){const bad=deck.filter(x=>!first[x[2]]);app.replaceChildren($('h1',{},'Колода пройдена'),$('p',{},`С первого раза: ${all-bad.length} из ${all}.`),bad.length?$('p',{},'Повтори ещё: '+bad.map(x=>`${x[2]} — ${x[3]}`).join('; ')):null,$('div',{class:'row'},btn('Ещё 10',()=>glossCards(pickCards(GL)),'go'),btn('К глоссарию',glossHome)));return}
 const x=q[0],ans=ok=>{if(!(x[2] in first)){first[x[2]]=ok;mark(x[2],ok)}q.shift();if(!ok)q.push(x);open=false;draw()};
 app.replaceChildren($('p',{},btn('← Глоссарий',glossHome)),$('p',{class:'mut'},`Осталось ${q.length}. Вспомни перевод, потом открой.`),
-$('div',{class:'card'},$('h1',{},x[2]),spk(x[2]),open?$('div',{},$('h2',{},x[3]),$('p',{},x[4]),$('p',{class:'mut'},x[5]),$('p',{class:'mut small'},`Лекция ${x[0]}, слайд ${x[1]}`)):null),
+$('div',{class:'card'},$('h1',{},x[2]),spk(x[2]),open?$('div',{},$('h2',{},x[3]),$('p',{},x[4]),$('p',{class:'mut'},x[5]),$('p',{class:'mut small'},glRef(x))):null),
 $('div',{class:'row'},open?[btn('Помню',()=>ans(true),'go'),btn('Не помню',()=>ans(false))]:btn('Показать ответ',()=>{open=true;draw()},'go')));scrollTo(0,0)};draw()}
 
 function glossQuiz(pool){const qs=shuf(pool).slice(0,10);let i=0,ok=0;const bad=[];

@@ -1,11 +1,11 @@
 // Раздел «Тест»: тренировка блоками по 10 и финал 40 вопросов / 80 минут, потом отчёт
 const FIN_N=40,FIN_MIN=80;let BANK=null,tick=null;
-function bank(){if(BANK)return BANK;BANK=[];STOPS.forEach(s=>s.q.forEach((q,i)=>BANK.push({l:SRC[s.id][i][0],p:SRC[s.id][i][1],s:s.id,q:q[0],o:q[1],e:q[2]})));NEW.forEach(x=>BANK.push({l:x[0],p:x[1],s:x[2],q:x[3],o:x[4],e:x[5]}));BANK.forEach(b=>{b.id=sha(b.q).slice(0,8);b.ord=b.o.map((t,k)=>[sha(b.q+t),k]).sort((x,y)=>x[0]<y[0]?-1:1).map(x=>x[1])});BANK.sort((a,b)=>a.l-b.l||(a.id<b.id?-1:1));return BANK}
+function bank(){if(BANK)return BANK;BANK=[];STOPS.forEach(s=>s.q.forEach((q,i)=>BANK.push({l:SRC[s.id][i][0],p:SRC[s.id][i][1],s:s.id,q:q[0],o:q[1],e:q[2]})));NEW.forEach(x=>BANK.push({l:x[0],p:x[1],s:x[2],q:x[3],o:x[4],e:x[5]}));EXTRA.forEach(x=>BANK.push({l:x[0],p:x[1],s:x[2],q:x[3],o:x[4],e:x[5],x:1}));BANK.forEach(b=>{b.id=sha(b.q).slice(0,8);b.ord=b.o.map((t,k)=>[sha(b.q+t),k]).sort((x,y)=>x[0]<y[0]?-1:1).map(x=>x[1])});BANK.sort((a,b)=>a.l-b.l||(a.id<b.id?-1:1));return BANK}
 const byId=id=>bank().find(b=>b.id===id);
-// Вариант берёт каждый четвёртый вопрос из списка по лекциям: все лекции представлены поровну, варианты не пересекаются
-const variant=v=>bank().filter((_,i)=>i%4===v).map(b=>[sha(v+b.id),b.id]).sort().map(x=>x[1]);
+// Вариант берёт каждый четвёртый вопрос из списка по лекциям: все лекции представлены поровну, варианты не пересекаются. Дополнительные (x) не входят
+const variant=v=>bank().filter(b=>!b.x).filter((_,i)=>i%4===v).map(b=>[sha(v+b.id),b.id]).sort().map(x=>x[1]);
 const T=()=>S.test||(S.test={cur:null,hist:[],wrong:{}});
-const ref=b=>`Лекция ${b.l}, слайд ${b.p}`;
+const ref=b=>b.p?`Лекция ${b.l}, слайд ${b.p}`:`К теме лекции ${b.l}, термина нет на слайдах`;
 const start=(mode,ids,name)=>{T().cur={mode,ids,name,ans:{},t0:Date.now(),pg:0};save();location.hash==='#test/run'?route():location.hash='test/run'};
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 
@@ -32,10 +32,10 @@ function aiBox(text,...more){const t=$('textarea',{class:'rep',readonly:'','aria
 return $('div',{},$('h2',{style:'margin-top:26px'},'Отчёт для ИИ'),$('p',{class:'mut'},'Скопируй и вставь в ChatGPT, Claude или Gemini. Задание для ИИ уже внутри.'),t,$('div',{class:'row'},cp,more))}
 
 function testHome(){const t=T(),B=bank(),wr=Object.keys(t.wrong).filter(byId);const seen=v=>t.hist.filter(h=>h.name==='Вариант '+(v+1)).pop();
-app.replaceChildren($('h1',{},'Тест'),$('p',{},`Свои вопросы в стиле экзамена: ${B.length} штук по всем 13 лекциям. Под каждым ответом написано, в какой лекции и на каком слайде это было.`));
+app.replaceChildren($('h1',{},'Тест'),$('p',{},`Свои вопросы в стиле экзамена: ${B.length} штук по всем 13 лекциям. Под каждым ответом есть ссылка на лекцию. Если термина нет на слайдах, так и написано.`));
 if(t.cur)app.append(msg(`Есть незаконченный: <b>${t.cur.name}</b>, отвечено ${Object.keys(t.cur.ans).length} из ${t.cur.ids.length}.`),$('div',{class:'row'},btn('Продолжить',()=>location.hash='test/run','go'),btn('Бросить',()=>{t.cur=null;save();testHome()})));
 app.append($('h2',{style:'margin-top:30px'},'Как на финале'),$('p',{class:'mut'},`${FIN_N} вопросов, ${FIN_MIN} минут. Ответы видно только в конце.`),$('div',{class:'grid'},[0,1,2,3].map(v=>{const h=seen(v),b=btn('',()=>start('final',variant(v),'Вариант '+(v+1)));b.innerHTML=`<b>Вариант ${v+1}</b><br><span class="mut small">${h?`последний раз ${h.ok} из ${h.n}`:'не проходил'}</span>`;return b})),
-$('h2',{style:'margin-top:30px'},'Тренировка'),$('p',{class:'mut'},'Блоки по 10, разбор сразу после ответа.'),$('div',{class:'row'},btn('10 случайных',()=>start('train',shuf(B.map(b=>b.id)).slice(0,10),'10 случайных'),'go'),wr.length?btn(`Мои ошибки: ${wr.length}`,()=>start('train',shuf(wr),'Мои ошибки')):null),
+$('h2',{style:'margin-top:30px'},'Тренировка'),$('p',{class:'mut'},'Блоки по 10, разбор сразу после ответа.'),$('div',{class:'row'},btn('10 случайных',()=>start('train',shuf(B.map(b=>b.id)).slice(0,10),'10 случайных'),'go'),btn(`Чего нет в вариантах: ${EXTRA.length}`,()=>start('train',shuf(B.filter(b=>b.x).map(b=>b.id)),'Чего нет в вариантах')),wr.length?btn(`Мои ошибки: ${wr.length}`,()=>start('train',shuf(wr),'Мои ошибки')):null),
 $('h3',{style:'margin-top:22px'},'По лекциям'),$('div',{class:'grid',style:'grid-template-columns:repeat(auto-fit,minmax(230px,1fr))'},Object.entries(LECT).map(([l,n])=>{const q=B.filter(b=>b.l==l);const b=btn('',()=>start('train',q.map(x=>x.id),'Лекция '+l));b.innerHTML=`<b>${l}. ${n}</b><br><span class="mut small">вопросов: ${q.length}</span>`;return b})));
 if(t.hist.length>1&&wr.length)app.append(aiBox(aiText(t.hist,'Все мои попытки вместе')));
 if(t.hist.length)app.append($('h2',{style:'margin-top:30px'},'Прошлые попытки'),$('div',{class:'row'},t.hist.map((h,i)=>[h,i]).slice(-8).reverse().map(([h,i])=>btn(`${h.name}: ${h.ok} из ${h.n}`,()=>location.hash='test/report/'+i))))}
