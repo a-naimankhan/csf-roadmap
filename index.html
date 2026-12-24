@@ -29,7 +29,10 @@ input[type=range]{width:100%;accent-color:var(--c,var(--l1))}
 .route h2{color:var(--c);margin-bottom:10px}
 .st{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;width:100%;border:0;background:none;padding:9px 0;position:relative;border-radius:0}
 .st:before{content:"";position:absolute;left:14px;top:0;bottom:0;width:var(--w);background:var(--c)}
-.st:first-of-type:before{top:50%}.st:last-of-type:before{bottom:50%}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;margin:8px 0}.pick>button{margin:0}
+.route .pick{margin:0;align-items:center}.route .pick:first-of-type .st:before{top:50%}.route .pick:last-of-type .st:before{bottom:50%}
+.tick{min-height:44px;padding:0;text-align:center;font-weight:700;font-size:20px;color:transparent}.tick:hover{color:var(--mut)}
+.tick.on,.mark.on{background:var(--okbg);border-color:var(--ok);color:var(--ok);box-shadow:none}.route .tick{height:44px}
 .dot{width:26px;height:26px;margin-left:4px;border-radius:50%;background:var(--bg);border:5px solid var(--c);position:relative;z-index:1}
 .st.done .dot{background:var(--c)}
 .st:hover b{text-decoration:underline}
@@ -77,8 +80,8 @@ details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:13px 
 .steps li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:14px;position:relative;padding-bottom:26px}
 .steps li:not(:last-child):before{content:"";position:absolute;left:17px;top:38px;bottom:0;width:4px;background:var(--line)}
 .steps li.done:not(:last-child):before{background:var(--ok)}
-.num2{width:38px;height:38px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-weight:700;background:var(--bg)}
-.done .num2{background:var(--ok);border-color:var(--ok);color:var(--bg)}.now .num2{border-color:var(--l1);color:var(--l1)}
+.num2{padding:0;text-align:center;width:38px;height:38px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-weight:700;background:var(--bg)}
+.num2.on{box-shadow:none}.done .num2{background:var(--ok);border-color:var(--ok);color:var(--bg)}.now .num2{border-color:var(--l1);color:var(--l1)}
 .steps h2{padding-top:7px}.steps p{margin:6px 0}.act{align-items:center;margin:10px 0 0;gap:8px 14px}
 .days{margin:14px 0 0}.days dt{font-weight:600}.days dd{margin:0 0 12px}
 @media(min-width:560px){.days{display:grid;grid-template-columns:150px 1fr;gap:10px 16px}.days dd{margin:0}}
@@ -105,7 +108,7 @@ details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:13px 
 <body>
 <header class="top"><div><a href="#" data-n="plan">План</a><a href="#game" data-n="game">Игра</a><a href="#cases" data-n="cases">Кейсы</a><a href="#schemes" data-n="schemes">Схемы</a><a href="#test" data-n="test">Тест</a><a href="#gloss" data-n="gloss" aria-label="Глоссарий"><span class="full">Глоссарий</span><span class="abbr">Слова</span></a><a href="#support" data-n="support" class="sup">Support</a></div></header>
 <main id="app"></main>
-<script src="bank.js?v=8"></script><script src="terms.js?v=8"></script><script src="gloss.js?v=8"></script><script src="test.js?v=8"></script><script src="schemes.js?v=8"></script><script src="cases.js?v=8"></script><script src="reels.js?v=8"></script><script src="plan.js?v=8"></script>
+<script src="progress.js?v=9"></script><script src="bank.js?v=9"></script><script src="terms.js?v=9"></script><script src="gloss.js?v=9"></script><script src="test.js?v=9"></script><script src="schemes.js?v=9"></script><script src="cases.js?v=9"></script><script src="reels.js?v=9"></script><script src="plan.js?v=9"></script>
 <script>
 const $=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(n==='on')e.onclick=v;else if(n==='html')e.innerHTML=v;else if(v===true)e.setAttribute(n,'');else if(v!==false&&v!=null)e.setAttribute(n,v)}k.flat().forEach(c=>c!=null&&e.append(c));return e};
 const btn=(t,f,c)=>$('button',{on:f,class:c,type:'button'},t);
@@ -261,17 +264,17 @@ const STOPS=[
 ['What can MDM do when an employee loses a work phone?',['Lock it or erase corporate data remotely','Recover the phone’s battery','Call the police automatically','Turn it into an access point'],'Особенно важно при BYOD.']]}
 ];
 const app=document.getElementById('app');
-const comp=s=>st(s.id).lab&&s.q.every((_,i)=>st(s.id).q[i]!=null);
+const comp=s=>isDone('s:'+s.id);
 const good=()=>STOPS.reduce((n,s)=>n+Object.values(st(s.id).q).filter(v=>v===0).length,0),ans=()=>STOPS.reduce((n,s)=>n+Object.keys(st(s.id).q).length,0);
 function home(){const n=STOPS.filter(comp).length,next=STOPS.find(s=>!comp(s));app.replaceChildren($('h1',{},'Игра: карта станций'),$('p',{},'Каждая станция: аналогия, штука, которую можно сломать, и вопросы как на экзамене. Сверху то, с чего лучше начать.'),$('p',{class:'mut'},`Пройдено станций: ${n} из ${STOPS.length}. Вопросов верно: ${good()} из ${ans()}.`),next?btn((n?'Дальше: ':'Начать: ')+next.t,()=>location.hash=next.id,'go'):msg('Вся карта пройдена.','ok'));
-LINES.forEach((l,i)=>app.append($('section',{class:'route',style:`--c:var(${l[1]})`},$('h2',{},l[0]),$('p',{class:'mut small'},l[2]),STOPS.filter(s=>s.l===i).map(s=>$('button',{class:'st'+(comp(s)?' done':''),type:'button',on:()=>location.hash=s.id},$('span',{class:'dot'}),$('span',{},$('b',{},s.t),s.video?$('span',{class:'mut small'},' · видео'):null),$('span',{class:'mut small'},comp(s)?'пройдено':'лекция '+s.lec))))));
+LINES.forEach((l,i)=>app.append($('section',{class:'route',style:`--c:var(${l[1]})`},$('h2',{},l[0]),$('p',{class:'mut small'},l[2]),STOPS.filter(s=>s.l===i).map(s=>pick($('button',{class:'st'+(comp(s)?' done':''),type:'button',on:()=>location.hash=s.id},$('span',{class:'dot'}),$('span',{},$('b',{},s.t),s.video?$('span',{class:'mut small'},' · видео'):null),$('span',{class:'mut small'},comp(s)?'пройдено':'лекция '+s.lec)),'s:'+s.id,s.t)))));
 app.append($('p',{style:'margin-top:34px'},btn('Сбросить прогресс',()=>{if(confirm('Стереть весь прогресс?')){S={};save();home()}})))}
 function stop(s){const i=STOPS.indexOf(s),z=st(s.id);const why=$('div'),lab=$('div',{class:'lab'}),qs=$('div'),foot=$('nav');
 const showWhy=()=>why.replaceChildren($('h2',{},'Почему так'),$('p',{},s.why));
-const drawQ=()=>{qs.replaceChildren($('h2',{},'Как на экзамене'));s.q.forEach((q,n)=>{const a=z.q[n],o=q[1].map((t,k)=>[sha(q[0]+t),k,t]).sort((x,y)=>x[0]<y[0]?-1:1);qs.append($('div',{class:'q'},$('b',{},q[0]),o.map((x,j)=>{const b=btn('ABCD'[j]+'. '+x[2],()=>{z.q[n]=x[1];save();drawQ();foots()},'opt'+(a!=null?(x[1]===0?' ok':x[1]===a?' bad':''):''));b.disabled=a!=null;if(a!=null)b.style.opacity=1;return b}),a!=null?msg((a===0?'<b>Верно.</b> ':'<b>Нет.</b> ')+q[2],a===0?'ok':'bad'):null))});if(Object.keys(z.q).length)qs.append(btn('Ответить заново',()=>{z.q={};save();drawQ();foots()}))};
+const drawQ=()=>{qs.replaceChildren($('h2',{},'Как на экзамене'));s.q.forEach((q,n)=>{const a=z.q[n],o=q[1].map((t,k)=>[sha(q[0]+t),k,t]).sort((x,y)=>x[0]<y[0]?-1:1);qs.append($('div',{class:'q'},$('b',{},q[0]),o.map((x,j)=>{const b=btn('ABCD'[j]+'. '+x[2],()=>{z.q[n]=x[1];unmk('s:'+s.id);save();drawQ();foots();drawMarks()},'opt'+(a!=null?(x[1]===0?' ok':x[1]===a?' bad':''):''));b.disabled=a!=null;if(a!=null)b.style.opacity=1;return b}),a!=null?msg((a===0?'<b>Верно.</b> ':'<b>Нет.</b> ')+q[2],a===0?'ok':'bad'):null))});if(Object.keys(z.q).length)qs.append(btn('Ответить заново',()=>{z.q={};save();drawQ();foots();drawMarks()}))};
 const foots=()=>{const nx=STOPS[i+1];foot.replaceChildren(btn('К карте',()=>location.hash='game'),nx?btn('Дальше: '+nx.t,()=>location.hash=nx.id,comp(s)?'go':''):'')};
-app.replaceChildren($('div',{style:`--c:var(${LINES[s.l][1]})`},$('p',{},btn('← Карта',()=>location.hash='game')),$('p',{class:'small',style:'color:var(--c);font-weight:600'},`${LINES[s.l][0]} · лекция ${s.lec}`),$('h1',{},s.t),$('p',{},s.hook),SCHEMES.filter(x=>x.st===s.id).map(x=>$('p',{},$('a',{href:'#schemes/'+x.id},'Схема по шагам: '+x.t))),s.video?$('video',{src:s.video,controls:true,playsinline:true,preload:'metadata'}):null,$('div',{class:'task'},$('b',{},'Задание. '),s.task),lab,why,qs,foot));
-s.lab(lab,()=>{if(!z.lab){z.lab=true;save();foots()}showWhy()});if(z.lab)showWhy();else why.append(btn('Не хочу играть, покажи объяснение',()=>{z.lab=true;save();showWhy();foots()}));drawQ();foots()}
+app.replaceChildren($('div',{style:`--c:var(${LINES[s.l][1]})`},$('p',{},btn('← Карта',()=>location.hash='game')),$('p',{class:'small',style:'color:var(--c);font-weight:600'},`${LINES[s.l][0]} · лекция ${s.lec}`),$('h1',{},s.t),$('p',{},s.hook),SCHEMES.filter(x=>x.st===s.id).map(x=>$('p',{},$('a',{href:'#schemes/'+x.id},'Схема по шагам: '+x.t))),s.video?$('video',{src:s.video,controls:true,playsinline:true,preload:'metadata'}):null,$('div',{class:'task'},$('b',{},'Задание. '),s.task),lab,why,qs,markBtn('s:'+s.id),foot));
+s.lab(lab,()=>{if(!z.lab){z.lab=true;unmk('s:'+s.id);save();foots();drawMarks()}showWhy()});if(z.lab)showWhy();else why.append(btn('Не хочу играть, покажи объяснение',()=>{z.lab=true;unmk('s:'+s.id);save();showWhy();foots();drawMarks()}));drawQ();foots()}
 function route(){clearInterval(tick);stopScheme();stopReel();const h=location.hash.slice(1),s=STOPS.find(x=>x.id===h),t=h.split('/');document.querySelectorAll('.top a').forEach(a=>a.dataset.n===(['test','gloss','schemes','cases','support','game'].includes(t[0])?t[0]:s?'game':'plan')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 if(t[0]==='reels')reelsPage();else if(t[0]==='support')supportPage();else if(t[0]==='test')t[1]==='run'?testRun():t[1]==='report'?testReport(+t[2]):testHome();else if(t[0]==='cases'){const c=CASES.find(x=>x.id===t[1]);c?casePage(c):casesHome()}else if(t[0]==='schemes'){const c=SCHEMES.find(x=>x.id===t[1]);c?schemePage(c):schemesHome()}else if(t[0]==='gloss')t[1]==='phrases'?glossPhrases():glossHome();else s?stop(s):t[0]==='game'?home():planPage();scrollTo(0,0)}
 document.querySelectorAll('.top a').forEach(a=>a.addEventListener('click',()=>{if((location.hash||'#')===a.getAttribute('href'))route()}));

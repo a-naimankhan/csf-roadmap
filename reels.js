@@ -35,8 +35,8 @@ let stopReel=()=>{};
 const RL=()=>S.rl||(S.rl={});
 
 function reelsPage(list){stopReel();
-// Сначала то, что ещё не отвечено верно
-const pool=CASES.filter(c=>c.v&&REEL_Q[c.id]),queue=list||[...shuf(pool.filter(c=>RL()[c.id]!==1)),...shuf(pool.filter(c=>RL()[c.id]===1))];
+// Сначала непросмотренное, потом ошибки, потом всё остальное
+const pool=CASES.filter(c=>c.v&&REEL_Q[c.id]),rank=c=>!isDone('c:'+c.id)?0:RL()[c.id]===0&&(S.mk||{})['c:'+c.id]!==1?1:2,queue=list||[0,1,2].flatMap(r=>shuf(pool.filter(c=>rank(c)===r)));
 let i=-1,quiz=false,busy=false;const res={};
 // Один video на все ролики: телефон разрешает звук тому элементу, который уже запустили касанием
 const vid=$('video',{playsinline:'',preload:'auto'}),nextVid=$('video',{preload:'auto',muted:'',class:'pre','aria-hidden':'true',tabindex:'-1'});nextVid.muted=true;
@@ -49,20 +49,20 @@ const toggle=()=>{if(quiz)return;vid.paused?start():vid.pause()};
 vid.addEventListener('play',()=>play.classList.remove('on'));
 vid.addEventListener('pause',()=>{if(!quiz&&!vid.ended)play.classList.add('on')});
 vid.addEventListener('timeupdate',()=>{const d=vid.duration||1;bar.style.width=vid.currentTime/d*100+'%';const n=queue[i+1];if(n&&vid.currentTime/d>.4&&nextVid.getAttribute('src')!==n.v)nextVid.src=n.v});
-vid.addEventListener('ended',()=>openQuiz());
+vid.addEventListener('ended',()=>{watched(queue[i].id);openQuiz()});
 vid.addEventListener('error',()=>{if(vid.getAttribute('src')){err.textContent='Ролик не загрузился. Вопрос всё равно открыт.';openQuiz()}});
 function show(n){i=n;quiz=false;const c=queue[i];sheet.classList.remove('on');sheet.replaceChildren();err.textContent='';bar.style.width=0;cnt.textContent=`${i+1} из ${queue.length}`;ttl.textContent=c.t;up.disabled=i===0;box.classList.remove('asking');vid.src=c.v;start()}
 function go(d){if(busy)return;const n=i+d;if(n<0)return;if(n>=queue.length){finish();return}
 if(matchMedia('(prefers-reduced-motion:reduce)').matches){show(n);return}
 busy=true;stage.style.transform=`translateY(${-d*100}%)`;setTimeout(()=>{stage.style.transition='none';stage.style.transform=`translateY(${d*100}%)`;show(n);stage.offsetHeight;stage.style.transition='';stage.style.transform='';busy=false},200)}
 function openQuiz(){if(quiz)return;quiz=true;vid.pause();play.classList.remove('on');box.classList.add('asking');const c=queue[i],[q,...o]=REEL_Q[c.id],opts=shuf(o),fb=$('div');
-const h=$('b',{class:'rq',tabindex:'-1'},q),B=opts.map(t=>btn(t,()=>{const r=t===o[0];res[c.id]=r;RL()[c.id]=r?1:0;save();
+const h=$('b',{class:'rq',tabindex:'-1'},q),B=opts.map(t=>btn(t,()=>{const r=t===o[0];res[c.id]=r;RL()[c.id]=r?1:0;unmk('c:'+c.id);save();
 B.forEach((b,k)=>{b.disabled=true;b.style.opacity=1;if(opts[k]===o[0])b.classList.add('ok');else if(opts[k]===t)b.classList.add('bad')});
 const nx=btn(i<queue.length-1?'Дальше':'Результат',()=>go(1),'go');fb.replaceChildren($('p',{role:'status'},$('b',{},r?'Верно. ':'Нет. '),c.u),$('div',{class:'row'},nx,again()));nx.focus({preventScroll:true});nx.scrollIntoView({block:'nearest'})},'opt'));
 const again=()=>btn('Ролик ещё раз',()=>show(i));
 sheet.replaceChildren(h,...B,fb);if(!err.textContent)fb.append($('div',{class:'row'},again()));sheet.scrollTop=0;sheet.classList.add('on');h.focus({preventScroll:true})}
-function finish(){quiz=true;vid.pause();play.classList.remove('on');box.classList.add('asking');const uniq=pool.filter(c=>res[c.id]===false),seen=Object.keys(res).length,ok=seen-uniq.length,all=pool.filter(c=>RL()[c.id]===1).length;
-sheet.replaceChildren($('h2',{},seen?`Верно ${ok} из ${seen}`:'Ролики закончились'),$('p',{},`Всего разобрано: ${all} из ${pool.length}.`),$('div',{class:'row'},uniq.length?btn(`Повторить ошибки: ${uniq.length}`,()=>reelsPage(shuf(uniq)),'go'):null,btn('Смотреть сначала',()=>reelsPage()),btn('К кейсам',()=>location.hash='cases')));sheet.classList.add('on')}
+function finish(){quiz=true;vid.pause();play.classList.remove('on');box.classList.add('asking');const uniq=pool.filter(c=>res[c.id]===false),seen=Object.keys(res).length,ok=seen-uniq.length,all=pool.filter(c=>isDone('c:'+c.id)).length;
+sheet.replaceChildren($('h2',{},seen?`Верно ${ok} из ${seen}`:'Ролики закончились'),$('p',{},`Всего просмотрено: ${all} из ${pool.length}.`),$('div',{class:'row'},uniq.length?btn(`Повторить ошибки: ${uniq.length}`,()=>reelsPage(shuf(uniq)),'go'):null,btn('Смотреть сначала',()=>reelsPage()),btn('К кейсам',()=>location.hash='cases')));sheet.classList.add('on')}
 // Листание: палец, колесо, клавиши. Касание без движения ставит на паузу
 let y0=null,moved=false,wh=0;
 stage.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;moved=false},{passive:true});

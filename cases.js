@@ -41,18 +41,18 @@ const caseLink=q=>{const c=caseFor(q);return c?$('p',{class:'small'},$('a',{href
 const CS=()=>S.cs||(S.cs={});
 const refs=c=>c.l.map(([l,p])=>`лекция ${l}, слайд ${p}`).join('; ');
 
-function casesHome(){const cs=CS(),bad=CASES.filter(c=>cs[c.id]===0),ok=CASES.filter(c=>cs[c.id]===1).length;
-app.replaceChildren($('h1',{},'Кейсы'),$('p',{},`${CASES.length} историй из лекций. Собраны по типу ошибки: на экзамене спрашивают, в чём был урок.`),$('p',{class:'mut'},`Уроков угадано: ${ok} из ${CASES.length}.`),
+function casesHome(){const cs=CS(),vw=CASES.filter(c=>isDone('c:'+c.id)).length,bad=CASES.filter(c=>cs[c.id]===0),ok=CASES.filter(c=>cs[c.id]===1).length;
+app.replaceChildren($('h1',{},'Кейсы'),$('p',{},`${CASES.length} историй из лекций. Собраны по типу ошибки: на экзамене спрашивают, в чём был урок.`),$('p',{class:'mut'},`Посмотрел: ${vw} из ${CASES.length}. Уроков угадано: ${ok} из ${CASES.length}. Галочку справа можно поставить или снять самому.`),
 $('div',{class:'row'},btn('Смотреть рилсами',()=>location.hash='reels','go'),btn('Угадай урок: 10 кейсов',()=>caseQuiz(shuf([...shuf(CASES.filter(c=>cs[c.id]!==1)),...shuf(CASES.filter(c=>cs[c.id]===1))].slice(0,10)))),bad.length?btn(`Повторить ошибки: ${bad.length}`,()=>caseQuiz(shuf(bad))):null),
-...CASE_G.flatMap((g,k)=>[$('h2',{style:'margin-top:26px'},g),...CASES.filter(c=>c.g===k).map(c=>{const b=btn('',()=>location.hash='cases/'+c.id,'opt');b.append($('b',{},c.t),$('br'),$('span',{class:'mut small'},c.e+(c.v?' Есть видео.':'')));return b})]),
+...CASE_G.flatMap((g,k)=>[$('h2',{style:'margin-top:26px'},g),...CASES.filter(c=>c.g===k).map(c=>{const b=btn('',()=>location.hash='cases/'+c.id,'opt');b.append($('b',{},c.t),$('br'),$('span',{class:'mut small'},c.e+(c.v?' Есть видео.':'')));return pick(b,'c:'+c.id,c.t)})]),
 $('h2',{style:'margin-top:26px'},'Легко перепутать'),...CASE_PAIRS.map(([a,b])=>$('div',{class:'term'},$('b',{},a),$('p',{},b))))}
 
 function casePage(c){const i=CASES.indexOf(c),nx=CASES[i+1],ids=bank().filter(b=>c.rx.test(b.q)).map(b=>b.id),sc=c.sch&&SCHEMES.find(s=>s.id===c.sch),sec=(h,t)=>[$('h3',{style:'margin-top:20px'},h),$('p',{},t)];
-app.replaceChildren($('p',{},btn('← Кейсы',()=>location.hash='cases')),$('p',{class:'mut small'},CASE_G[c.g]),$('h1',{},c.t),...(c.v?[$('video',{src:c.v,controls:true,playsinline:true,preload:'metadata',style:'width:100%;max-height:70vh;background:#000'})]:[]),
+app.replaceChildren($('p',{},btn('← Кейсы',()=>location.hash='cases')),$('p',{class:'mut small'},CASE_G[c.g]),$('h1',{},c.t),...(c.v?[$('video',{src:c.v,controls:true,playsinline:true,preload:'metadata',style:'width:100%;max-height:70vh;background:#000'})]:[]),markBtn('c:'+c.id),
 ...sec('Что случилось',c.w),...sec('В чём ошибка',c.e),...sec('Урок',c.u),
 $('div',{class:'msg ok'},$('b',{},'На экзамене: '),c.en+'.'),$('div',{class:'msg'},$('b',{},'Осторожно: '),c.z),$('p',{class:'mut'},'Цифры: '+c.f+'. Источник: '+refs(c)+'.'),
 $('div',{class:'row'},ids.length?btn(`Вопросы по кейсу: ${ids.length}`,()=>start('train',ids,'Кейс: '+c.t),'go'):null,sc?btn('Схема: '+sc.t.split(':')[0],()=>location.hash='schemes/'+sc.id):null),
-$('nav',{},btn('Все кейсы',()=>location.hash='cases'),nx?btn('Дальше: '+nx.t,()=>location.hash='cases/'+nx.id):null))}
+$('nav',{},btn('Все кейсы',()=>location.hash='cases'),nx?btn('Дальше: '+nx.t,()=>location.hash='cases/'+nx.id):null));const v=app.querySelector('video');if(v)v.addEventListener('ended',()=>watched(c.id))}
 
 // Неверные варианты берём из других групп: у соседей по группе урок может подойти тоже
 function caseQuiz(qs){let i=0,ok=0;const bad=[];
