@@ -43,7 +43,7 @@ const refs=c=>c.l.map(([l,p])=>`лекция ${l}, слайд ${p}`).join('; ');
 
 function casesHome(){const cs=CS(),bad=CASES.filter(c=>cs[c.id]===0),ok=CASES.filter(c=>cs[c.id]===1).length;
 app.replaceChildren($('h1',{},'Кейсы'),$('p',{},`${CASES.length} историй из лекций. Собраны по типу ошибки: на экзамене спрашивают, в чём был урок.`),$('p',{class:'mut'},`Уроков угадано: ${ok} из ${CASES.length}.`),
-$('div',{class:'row'},btn('Угадай урок: 10 кейсов',()=>caseQuiz(shuf([...shuf(CASES.filter(c=>cs[c.id]!==1)),...shuf(CASES.filter(c=>cs[c.id]===1))].slice(0,10))),'go'),bad.length?btn(`Повторить ошибки: ${bad.length}`,()=>caseQuiz(shuf(bad))):null),
+$('div',{class:'row'},btn('Смотреть рилсами',()=>location.hash='reels','go'),btn('Угадай урок: 10 кейсов',()=>caseQuiz(shuf([...shuf(CASES.filter(c=>cs[c.id]!==1)),...shuf(CASES.filter(c=>cs[c.id]===1))].slice(0,10)))),bad.length?btn(`Повторить ошибки: ${bad.length}`,()=>caseQuiz(shuf(bad))):null),
 ...CASE_G.flatMap((g,k)=>[$('h2',{style:'margin-top:26px'},g),...CASES.filter(c=>c.g===k).map(c=>{const b=btn('',()=>location.hash='cases/'+c.id,'opt');b.append($('b',{},c.t),$('br'),$('span',{class:'mut small'},c.e+(c.v?' Есть видео.':'')));return b})]),
 $('h2',{style:'margin-top:26px'},'Легко перепутать'),...CASE_PAIRS.map(([a,b])=>$('div',{class:'term'},$('b',{},a),$('p',{},b))))}
 
